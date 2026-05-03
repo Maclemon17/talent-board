@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Candidate } from "@/types";
 
-// Shared in-memory store reference (in production: import db client)
-// Note: this is for demonstration; use a DB or shared module in real apps.
+// Shared in-memory store reference 
 declare const candidates: Candidate[];
 
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 // ─── GET /api/candidates/:id ──────────────────────────────────────────────────
 
 export async function GET(_req: NextRequest, { params }: Params) {
-  const candidate = candidates.find((c) => c.id === params.id);
+  const { id } = await params;
+  const candidate = candidates.find((c) => c.id === id);
   if (!candidate) {
     return NextResponse.json(
       { message: "Candidate not found", success: false },
@@ -23,7 +23,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 // ─── PATCH /api/candidates/:id ────────────────────────────────────────────────
 
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const idx = candidates.findIndex((c) => c.id === params.id);
+  const { id } = await params;
+  const idx = candidates.findIndex((c) => c.id === id);
   if (idx === -1) {
     return NextResponse.json(
       { message: "Candidate not found", success: false },
@@ -44,7 +45,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 // ─── DELETE /api/candidates/:id ───────────────────────────────────────────────
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
-  const idx = candidates.findIndex((c) => c.id === params.id);
+  const { id } = await params;
+  const idx = candidates.findIndex((c) => c.id === id);
   if (idx === -1) {
     return NextResponse.json(
       { message: "Candidate not found", success: false },
